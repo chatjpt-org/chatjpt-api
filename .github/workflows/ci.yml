@@ -57,3 +57,15 @@ jobs:
         run: docker build --tag chatjpt-api:ci .
       - name: Verify API image health-check utility
         run: docker run --rm --entrypoint wget chatjpt-api:ci --version
+
+  release:
+    if: github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    needs: [quality, container]
+    uses: Arthur-Queiroz/vps-deploy/.github/workflows/app-deploy.yml@main
+    with:
+      app-id: chatjpt
+      service: api
+      image-repo: chatjpt-org/chatjpt-api
+    secrets:
+      DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+      VPS_HOST: ${{ secrets.VPS_HOST }}
